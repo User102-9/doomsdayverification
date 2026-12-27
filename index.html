@@ -205,17 +205,12 @@
   const canvas = document.getElementById('bgCanvas');
   const ctx = canvas.getContext('2d');
 
-  let W, H;
   function resize() {
-    W = canvas.width = window.innerWidth * window.devicePixelRatio;
-    H = canvas.height = window.innerHeight * window.devicePixelRatio;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-  }
-  resize();
-  window.addEventListener('resize', () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-  });
+  }
+  resize();
+  window.addEventListener('resize', resize);
 
   const streaks = [];
   const ripples = [];
@@ -323,7 +318,7 @@
      2. DISCORD OAUTH2 — AUTHORIZE ONLY, THEN SHOW VERIFIED
      ========================================================= */
   const CLIENT_ID = "1586794472887550206";
-  const REDIRECT_URI = encodeURIComponent(window.location.origin + window.location.pathname);
+  const REDIRECT_URI = encodeURIComponent("https://immoxshockverification.vercel.app/");
   const SCOPES = "identify email guilds";
 
   function startOAuth() {
@@ -331,16 +326,13 @@
     window.location.href = url;
   }
 
-  // Check URL state after returning from Discord
   const params = new URLSearchParams(window.location.search);
   const hasCode = params.get("code");
   const hasError = params.get("error");
 
   if (hasError) {
-    // User clicked Cancel on Discord
     document.getElementById("errorBox").style.display = "block";
   } else if (hasCode) {
-    // User clicked Authorize on Discord -> Show Verified
     const box = document.getElementById("errorBox");
     box.classList.add("success");
     document.getElementById("statusTitle").textContent = "Verified";
@@ -353,7 +345,6 @@
     document.getElementById("verifyBtn").style.cursor = "default";
     document.getElementById("disclaimerText").textContent = "You can close this window now.";
   } else {
-    // Initial state before clicking Verify
     document.getElementById("errorBox").style.display = "none";
   }
 </script>
