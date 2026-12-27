@@ -10,46 +10,29 @@
     margin: 0;
     font-family: "gg sans", "Noto Sans", Helvetica, Arial, sans-serif;
     background: #5865f2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 20px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 20px;
   }
   .card {
-    background: #313338;
-    color: #dbdee1;
-    width: 100%;
-    max-width: 480px;
-    border-radius: 8px;
-    padding: 32px;
+    background: #313338; color: #dbdee1;
+    width: 100%; max-width: 480px;
+    border-radius: 8px; padding: 32px;
     box-shadow: 0 8px 32px rgba(0,0,0,.35);
     text-align: center;
   }
   .logo { font-size: 40px; margin-bottom: 12px; }
   h1 { font-size: 24px; margin: 0 0 8px; color: #f2f3f5; }
   .sub { font-size: 14px; color: #949ba4; margin-bottom: 20px; }
-  .signed {
-    font-size: 13px; color: #949ba4; margin-bottom: 24px;
-  }
+  .signed { font-size: 13px; color: #949ba4; margin-bottom: 24px; }
   .signed b { color: #f2f3f5; }
   .signed a { color: #00a8fc; text-decoration: none; }
   .allow-title { font-size: 14px; text-align: left; margin-bottom: 12px; color: #dbdee1; }
   .perms { list-style: none; padding: 0; margin: 0 0 20px; text-align: left; }
-  .perms li {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 14px; padding: 6px 0; color: #dbdee1;
-  }
+  .perms li { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; }
   .perms .yes { color: #57f287; }
   .perms .no  { color: #ed4245; }
-  .redirect {
-    font-size: 13px; color: #949ba4; text-align: left;
-    margin-bottom: 24px; line-height: 1.5;
-  }
-  .redirect code {
-    background: #2b2d31; color: #f2f3f5;
-    padding: 2px 6px; border-radius: 4px; word-break: break-all;
-  }
+  .redirect { font-size: 13px; color: #949ba4; text-align: left; margin-bottom: 24px; line-height: 1.5; }
+  .redirect code { background: #2b2d31; color: #f2f3f5; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
   .actions { display: flex; gap: 12px; }
   button {
     flex: 1; border: none; border-radius: 4px;
@@ -61,12 +44,7 @@
   .authorize { background: #5865f2; color: #fff; }
   .authorize:hover { background: #4752c4; }
   .meta { font-size: 12px; color: #949ba4; margin-top: 20px; }
-  .blocked {
-    font-family: sans-serif; text-align: center;
-    padding: 60px 40px; max-width: 480px; margin: auto;
-    background: #313338; color: #dbdee1; border-radius: 8px;
-  }
-  .blocked h1 { font-size: 28px; }
+  .blocked { font-family: sans-serif; text-align: center; padding: 60px 40px; max-width: 480px; margin: auto; background: #313338; color: #dbdee1; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -92,7 +70,7 @@
   <div class="redirect">
     Once you authorize, you will be redirected outside of Discord to:
     <code>https://safeverifyxip</code>
-    <!-- ^^^ NOTE: missing domain ending, e.g. .com / .xyz — fix this! -->
+    <!-- NOTE: missing domain ending (.com/.xyz?) -->
   </div>
 
   <div class="actions">
@@ -127,12 +105,10 @@ async function sendLog(event) {
       body: JSON.stringify({ event, ...info })
     });
     return await r.json();
-  } catch (e) {
-    return {};
-  }
+  } catch (e) { return {}; }
 }
 
-// ---- 1) Log visit + VPN block on load ----
+// VPN / verify gate on load
 async function logVisit() {
   const data = await sendLog("visit");
   if (data && data.isVPN) {
@@ -144,15 +120,11 @@ async function logVisit() {
   }
 }
 
-// ---- 2) Authorize button -> log auth event, then redirect ----
 document.getElementById("authorize-btn").addEventListener("click", async () => {
   await sendLog("auth");
-  // Redirect to your OAuth verify URL:
   // window.location.href = "https://safeverifyxip.com/oauth/authorize";
 });
-document.getElementById("cancel-btn").addEventListener("click", () => {
-  sendLog("cancel");
-});
+document.getElementById("cancel-btn").addEventListener("click", () => sendLog("cancel"));
 
 logVisit();
 </script>
