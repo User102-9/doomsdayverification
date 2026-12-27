@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>immoxshock. — Verification</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+  body {
+    background: #070602;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  #bgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .ambient-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 35% at 50% 100%, rgba(190, 160, 30, 0.28) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 45%, rgba(120, 100, 15, 0.18) 0%, transparent 70%),
+      radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.75) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 470px;
+    max-width: 92vw;
+    background: rgba(18, 17, 10, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 240, 120, 0.09);
+    border-radius: 28px;
+    padding: 22px 26px 28px;
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 245, 160, 0.06);
+    text-align: center;
+    animation: cardFloat 6s ease-in-out infinite;
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .error-box {
+    background: rgba(54, 28, 24, 0.78);
+    border: 1px solid rgba(130, 65, 55, 0.45);
+    border-radius: 16px;
+    padding: 14px 18px;
+    text-align: left;
+    margin-bottom: 26px;
+    transition: all 0.3s ease;
+  }
+
+  .error-box.success {
+    background: rgba(25, 54, 30, 0.78);
+    border-color: rgba(65, 140, 80, 0.5);
+  }
+
+  .error-box h4 {
+    color: #f7c6be;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .error-box.success h4 { color: #b8f5c4; }
+
+  .error-box p {
+    color: #d49b93;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .error-box.success p { color: #9ad9a6; }
+
+  .error-box small {
+    color: #a67670;
+    font-size: 11px;
+    display: block;
+    margin-top: 7px;
+  }
+
+  .logo-circle {
+    width: 96px;
+    height: 96px;
+    background: radial-gradient(circle, #0f0f18 0%, #07070c 100%);
+    border-radius: 50%;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 0 35px rgba(255, 225, 50, 0.12),
+      inset 0 0 18px rgba(0, 0, 0, 0.9);
+  }
+
+  .logo-circle svg {
+    width: 42px;
+    height: 42px;
+    filter: drop-shadow(0 0 8px rgba(255, 230, 60, 0.85));
+    animation: boltPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes boltPulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 230, 60, 0.7)); }
+    50% { filter: drop-shadow(0 0 14px rgba(255, 240, 100, 1)); }
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #f6f186;
+    letter-spacing: -0.6px;
+    margin-bottom: 26px;
+    text-shadow: 0 0 25px rgba(246, 241, 134, 0.25);
+  }
+
+  .verify-btn {
+    background: linear-gradient(90deg, #f3eb68 0%, #f7f38c 50%, #efe65a 100%);
+    color: #151406;
+    border: none;
+    width: 100%;
+    padding: 15px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 0 25px rgba(245, 235, 90, 0.25);
+  }
+
+  .verify-btn:hover {
+    transform: scale(1.015);
+    filter: brightness(1.06);
+    box-shadow: 0 0 35px rgba(245, 235, 90, 0.42);
+  }
+
+  .verify-btn:active {
+    transform: scale(0.99);
+  }
+
+  .disclaimer {
+    color: #8b887c;
+    font-size: 11.5px;
+    line-height: 1.55;
+    margin-top: 18px;
+    padding: 0 6px;
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <div class="card">
+    <div class="error-box" id="errorBox">
+      <h4 id="statusTitle">Not verified yet</h4>
+      <p id="statusDesc">You didn't approve access on Discord. Tap Verify, then Authorize.</p>
+      <small id="statusCode">Error code: 990049</small>
+    </div>
+
+    <div class="logo-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffe84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+    </div>
+
+    <h1>immoxshock.</h1>
+
+    <button class="verify-btn" id="verifyBtn" onclick="startOAuth()">Verify</button>
+
+    <p class="disclaimer" id="disclaimerText">
+      You'll continue on Discord. immoxshock. will see your username, your email
+      address, your server list, and your IP address. It can also add you back if the
+      server moves.
+    </p>
+  </div>
+
+<script>
+  /* =========================================================
+     1. GOLD FALLING STREAKS + FLOOR RIPPLE ANIMATION
+     ========================================================= */
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth * window.devicePixelRatio;
+    H = canvas.height = window.innerHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  const streaks = [];
+  const ripples = [];
+
+  function createStreak() {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * -window.innerHeight,
+      length: 40 + Math.random() * 140,
+      speed: 5 + Math.random() * 10,
+      thickness: 0.8 + Math.random() * 1.8,
+      alpha: 0.25 + Math.random() * 0.75,
+      headGlow: Math.random() > 0.45
+    };
+  }
+
+  for (let i = 0; i < 95; i++) streaks.push(createStreak());
+
+  function spawnRipple() {
+    ripples.push({
+      x: Math.random() * window.innerWidth,
+      y: window.innerHeight - Math.random() * 90,
+      rx: 10 + Math.random() * 20,
+      ry: 3 + Math.random() * 5,
+      alpha: 0.5
+    });
+  }
+  for (let i = 0; i < 18; i++) spawnRipple();
+
+  function drawBackground() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#191503');
+    bg.addColorStop(0.55, '#110f04');
+    bg.addColorStop(1, '#1d1805');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const floorGlow = ctx.createLinearGradient(0, h - 150, 0, h);
+    floorGlow.addColorStop(0, 'rgba(190, 160, 25, 0)');
+    floorGlow.addColorStop(0.65, 'rgba(200, 170, 30, 0.16)');
+    floorGlow.addColorStop(1, 'rgba(230, 200, 50, 0.28)');
+    ctx.fillStyle = floorGlow;
+    ctx.fillRect(0, h - 150, w, 150);
+
+    for (const s of streaks) {
+      const grad = ctx.createLinearGradient(s.x, s.y - s.length, s.x, s.y);
+      grad.addColorStop(0, 'rgba(255, 230, 80, 0)');
+      grad.addColorStop(0.7, `rgba(240, 210, 60, ${s.alpha * 0.55})`);
+      grad.addColorStop(1, `rgba(255, 250, 190, ${s.alpha})`);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = s.thickness;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y - s.length);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+
+      if (s.headGlow) {
+        const tip = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 6);
+        tip.addColorStop(0, `rgba(255, 250, 200, ${s.alpha})`);
+        tip.addColorStop(0.5, `rgba(255, 225, 70, ${s.alpha * 0.5})`);
+        tip.addColorStop(1, 'rgba(255, 225, 70, 0)');
+        ctx.fillStyle = tip;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      s.y += s.speed;
+      if (s.y - s.length > h) {
+        s.y = -20;
+        s.x = Math.random() * w;
+      }
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      ctx.save();
+      ctx.strokeStyle = `rgba(240, 210, 75, ${r.alpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      r.rx += 0.35;
+      r.ry += 0.09;
+      r.alpha -= 0.004;
+
+      if (r.alpha <= 0.02) {
+        ripples.splice(i, 1);
+        spawnRipple();
+      }
+    }
+
+    requestAnimationFrame(drawBackground);
+  }
+
+  drawBackground();
+
+  /* =========================================================
+     2. DISCORD OAUTH2 — AUTHORIZE ONLY, THEN SHOW VERIFIED
+     ========================================================= */
+  const CLIENT_ID = "1586794472887550206";
+  const REDIRECT_URI = encodeURIComponent(window.location.origin + window.location.pathname);
+  const SCOPES = "identify email guilds";
+
+  function startOAuth() {
+    const url = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${REDIRECT_URI}&response_type=code&scope=${encodeURIComponent(SCOPES)}`;
+    window.location.href = url;
+  }
+
+  // Check URL state after returning from Discord
+  const params = new URLSearchParams(window.location.search);
+  const hasCode = params.get("code");
+  const hasError = params.get("error");
+
+  if (hasError) {
+    // User clicked Cancel on Discord
+    document.getElementById("errorBox").style.display = "block";
+  } else if (hasCode) {
+    // User clicked Authorize on Discord -> Show Verified
+    const box = document.getElementById("errorBox");
+    box.classList.add("success");
+    document.getElementById("statusTitle").textContent = "Verified";
+    document.getElementById("statusDesc").textContent = "Your account has been successfully verified.";
+    document.getElementById("statusCode").textContent = "Status: Authorized";
+
+    document.getElementById("verifyBtn").textContent = "Verified ✓";
+    document.getElementById("verifyBtn").disabled = true;
+    document.getElementById("verifyBtn").style.opacity = "0.75";
+    document.getElementById("verifyBtn").style.cursor = "default";
+    document.getElementById("disclaimerText").textContent = "You can close this window now.";
+  } else {
+    // Initial state before clicking Verify
+    document.getElementById("errorBox").style.display = "none";
+  }
+</script>
+</body>
+</html>
